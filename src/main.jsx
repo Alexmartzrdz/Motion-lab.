@@ -1,102 +1,108 @@
-
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Player } from "@remotion/player";
+import DinosaurVideo from "./DinosaurVideo";
 import "./styles.css";
 
 function App() {
   const [topic, setTopic] = useState("");
-  const [style, setStyle] = useState("science");
-  const [project, setProject] = useState(null);
+  const [template, setTemplate] = useState("science");
+  const [preview, setPreview] = useState(false);
 
   const templates = [
-    { id: "world", icon: "🌍", name: "Mundo" },
-    { id: "stories", icon: "🎭", name: "Historias" },
-    { id: "science", icon: "🪐", name: "Ciencia" },
-    { id: "objects", icon: "🃏", name: "Objetos" }
+    ["world", "🌍 Mundo"],
+    ["stories", "🎭 Historias"],
+    ["science", "🔬 Ciencia"],
+    ["objects", "📦 Objetos"]
   ];
 
-  function createProject() {
-    if (!topic.trim()) return;
-
-    setProject({
-      title: topic.trim(),
-      template: style,
-      duration: 60,
-      fps: 30,
-      width: 1080,
-      height: 1920,
-      language: "es-MX"
-    });
-  }
-
   return (
-    <main className="studio">
-      <header>
-        <span className="version">STUDIO V1.0</span>
-        <h1>MOTION LAB</h1>
-        <p>Historias que cobran vida.</p>
-      </header>
+    <main style={{
+      maxWidth: 600,
+      margin: "auto",
+      padding: 20,
+      color: "white"
+    }}>
+      <h1>MOTION LAB</h1>
+      <p>Historias que cobran vida.</p>
 
-      <section className="panel">
-        <h2>Nuevo proyecto</h2>
+      <h3>Tema del video</h3>
 
-        <label>Tema del video</label>
-        <textarea
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          placeholder="¿Qué acabó realmente con los dinosaurios?"
-        />
+      <textarea
+        value={topic}
+        onChange={(e) => setTopic(e.target.value)}
+        placeholder="Escribe el tema de tu video..."
+        style={{ width: "100%", minHeight: 100 }}
+      />
 
-        <h3>Estilo visual</h3>
+      <h3>Estilo de animación</h3>
 
-        <div className="templates">
-          {templates.map((item) => (
-            <button
-              key={item.id}
-              className={
-                style === item.id
-                  ? "template active"
-                  : "template"
-              }
-              onClick={() => setStyle(item.id)}
-            >
-              <span>{item.icon}</span>
-              {item.name}
-            </button>
-          ))}
-        </div>
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        gap: 10
+      }}>
+        {templates.map(([id, name]) => (
+          <button
+            key={id}
+            onClick={() => setTemplate(id)}
+            style={{
+              padding: 15,
+              borderRadius: 12,
+              border: "1px solid #7656db",
+              background: template === id
+                ? "#7656db"
+                : "#202033",
+              color: "white"
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
 
-        <div className="settings">
-          <p>Duración: 60 segundos</p>
-          <p>Formato: vertical 9:16</p>
-          <p>Resolución: 1080p</p>
-          <p>Narración prevista: IA español</p>
-        </div>
+      <button
+        onClick={() => setPreview(true)}
+        style={{
+          width: "100%",
+          marginTop: 20,
+          padding: 16,
+          border: "none",
+          borderRadius: 12,
+          background: "#7656db",
+          color: "white",
+          fontWeight: "bold"
+        }}
+      >
+        Reproducir video de prueba
+      </button>
 
-        <button
-          className="generate"
-          onClick={createProject}
-          disabled={!topic.trim()}
-        >
-          Crear proyecto
-        </button>
-      </section>
-
-      {project && (
-        <section className="panel">
-          <h2>Proyecto creado</h2>
-          <h3>{project.title}</h3>
-          <p>Configuración inicial preparada.</p>
-          <p>Motor audiovisual pendiente de integración.</p>
-          <pre>{JSON.stringify(project, null, 2)}</pre>
+      {preview && (
+        <section style={{ marginTop: 25 }}>
+          <h3>Vista previa</h3>
+          <Player
+            component={DinosaurVideo}
+            durationInFrames={300}
+            compositionWidth={1080}
+            compositionHeight={1920}
+            fps={30}
+            controls
+            autoPlay
+            loop
+            style={{
+              width: "100%",
+              maxWidth: 360,
+              aspectRatio: "9 / 16",
+              margin: "auto",
+              borderRadius: 12,
+              overflow: "hidden"
+            }}
+          />
+          <p>Prototipo · 10 segundos · 1080 × 1920</p>
         </section>
       )}
-
-      <footer>MOTION LAB — Production Studio</footer>
     </main>
   );
 }
 
-createRoot(document.getElementById("root")).render(
-  <App />
-);
+createRoot(document.getElementById("root")).render(<App />);
