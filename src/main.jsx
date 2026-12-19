@@ -1,20 +1,29 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
-import DinosaurVideo from "./DinosaurVideoV3";
+import DinosaurVideo, {
+  enableMotionAudio
+} from "./DinosaurVideoV4";
 import "./styles.css";
 
 function App() {
   const [topic, setTopic] = useState("");
   const [template, setTemplate] = useState("science");
   const [preview, setPreview] = useState(false);
+  const [version, setVersion] = useState(0);
 
   const templates = [
     ["world", "🌍 Mundo"],
     ["stories", "🎭 Historias"],
     ["science", "🔬 Ciencia"],
-    ["objects", "📦 Objetos"]
+    ["objects", "📦 Objetos"],
   ];
+
+  function playVideo() {
+    enableMotionAudio();
+    setVersion(v => v + 1);
+    setPreview(true);
+  }
 
   return (
     <main style={{
@@ -30,9 +39,12 @@ function App() {
 
       <textarea
         value={topic}
-        onChange={(e) => setTopic(e.target.value)}
+        onChange={e => setTopic(e.target.value)}
         placeholder="Escribe el tema de tu video..."
-        style={{ width: "100%", minHeight: 100 }}
+        style={{
+          width: "100%",
+          minHeight: 100
+        }}
       />
 
       <h3>Estilo de animación</h3>
@@ -50,9 +62,10 @@ function App() {
               padding: 15,
               borderRadius: 12,
               border: "1px solid #7656db",
-              background: template === id
-                ? "#7656db"
-                : "#202033",
+              background:
+                template === id
+                  ? "#7656db"
+                  : "#202033",
               color: "white"
             }}
           >
@@ -62,7 +75,7 @@ function App() {
       </div>
 
       <button
-        onClick={() => setPreview(true)}
+        onClick={playVideo}
         style={{
           width: "100%",
           marginTop: 20,
@@ -74,21 +87,22 @@ function App() {
           fontWeight: "bold"
         }}
       >
-        Reproducir video de prueba
+        ▶ Reproducir V4 con audio
       </button>
 
       {preview && (
         <section style={{ marginTop: 25 }}>
-          <h3>Vista previa</h3>
+          <h3>Vista previa · V4</h3>
+
           <Player
+            key={version}
             component={DinosaurVideo}
-            durationInFrames={300}
+            durationInFrames={900}
             compositionWidth={1080}
             compositionHeight={1920}
             fps={30}
             controls
             autoPlay
-            loop
             style={{
               width: "100%",
               maxWidth: 360,
@@ -98,11 +112,23 @@ function App() {
               overflow: "hidden"
             }}
           />
-          <p>Prototipo · 10 segundos · 1080 × 1920</p>
+
+          <p>
+            V4 Cartoon · 30 segundos · 1080 × 1920
+          </p>
+
+          <p style={{
+            color: "#aaa",
+            fontSize: 13
+          }}>
+            Narración, música y efectos experimentales.
+          </p>
         </section>
       )}
     </main>
   );
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(
+  document.getElementById("root")
+).render(<App />);
