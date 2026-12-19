@@ -1,7 +1,8 @@
+
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
-import DinosaurVideo from "./DinosaurVideoV51";
+import TimelineEngine from "./TimelineEngine";
 import "./styles.css";
 
 function App() {
@@ -21,6 +22,39 @@ function App() {
 
   const actualDuration =
     duration === "custom" ? customDuration : duration;
+
+  const templateNames = {
+    world: "EXPLORANDO EL MUNDO",
+    stories: "UNA HISTORIA",
+    science: "DESCUBRIMIENTO",
+    objects: "¿CÓMO FUNCIONA?"
+  };
+
+  const cleanTopic = topic.trim() || "Un tema por descubrir";
+
+  const sceneTitles = [
+    ["EL COMIENZO", "Todo empieza con una pregunta."],
+    ["EL CONTEXTO", "Hay algo que necesitamos entender."],
+    ["LO QUE OCURRE", "Las piezas comienzan a encajar."],
+    ["EL DETALLE", "Aquí aparece algo sorprendente."],
+    ["EL IMPACTO", "Las consecuencias van más allá."],
+    ["LA CONCLUSIÓN", "Ahora conoces una nueva perspectiva."]
+  ];
+
+  const baseFrames = Math.floor(actualDuration * 30 / 6);
+  const extraFrames = actualDuration * 30 - baseFrames * 6;
+
+  const scenes = sceneTitles.map(([label, subtitle], index) => ({
+    id: index,
+    duration: (baseFrames + (index < extraFrames ? 1 : 0)) / 30,
+    label: index === 0
+      ? templateNames[template]
+      : label,
+    title: index === 0
+      ? cleanTopic.toUpperCase()
+      : label,
+    subtitle
+  }));
 
   function playVideo() {
     setVersion(v => v + 1);
@@ -92,8 +126,7 @@ function App() {
             onClick={() => setDuration(seconds)}
             style={buttonStyle(duration === seconds)}
           >
-            {seconds < 60 ? `${seconds} s` :
-              `${seconds / 60} min`}
+            {seconds < 60 ? `${seconds} s` : `${seconds / 60} min`}
           </button>
         ))}
       </div>
@@ -110,7 +143,7 @@ function App() {
       </button>
 
       {duration === "custom" && (
-        <div style={{marginTop: 12}}>
+        <div style={{ marginTop: 12 }}>
           <label>Duración en segundos</label>
           <input
             type="number"
@@ -132,8 +165,8 @@ function App() {
         </div>
       )}
 
-      <p style={{color:"#bbb"}}>
-        Duración solicitada: {actualDuration} segundos
+      <p style={{ color: "#bbb" }}>
+        Duración: {actualDuration} segundos
       </p>
 
       <button
@@ -149,17 +182,18 @@ function App() {
           fontWeight: "bold"
         }}
       >
-        ▶ Abrir vista previa
+        ▶ Generar vista previa
       </button>
 
       {preview && (
-        <section style={{marginTop:25}}>
-          <h3>Vista previa visual · V5.1</h3>
+        <section style={{ marginTop: 25 }}>
+          <h3>Vista previa · Timeline Engine</h3>
 
           <Player
             key={version}
-            component={DinosaurVideo}
-            durationInFrames={900}
+            component={TimelineEngine}
+            inputProps={{ scenes }}
+            durationInFrames={actualDuration * 30}
             compositionWidth={1080}
             compositionHeight={1920}
             fps={30}
@@ -175,10 +209,13 @@ function App() {
             }}
           />
 
-          <p>Demostración visual: 30 segundos.</p>
-          <p style={{color:"#aaa",fontSize:13}}>
-            Duración objetivo seleccionada: {actualDuration} segundos.
-            La generación de escenas adicionales todavía está pendiente.
+          <p>
+            Línea de tiempo: {scenes.length} escenas · {actualDuration} segundos.
+          </p>
+
+          <p style={{ color: "#aaa", fontSize: 13 }}>
+            Motor de escenas en fase de prueba. Los textos son de demostración;
+            todavía falta generar escenas inteligentes a partir del tema.
           </p>
         </section>
       )}
