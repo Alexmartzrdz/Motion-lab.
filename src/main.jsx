@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
-import DinosaurVideo from "./DinosaurVideo";
+import DinosaurVideo from "./DinosaurVideoV2";
 import "./styles.css";
 
 function App() {
