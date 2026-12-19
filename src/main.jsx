@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
-import DinosaurVideo, {
-  enableMotionAudio
-} from "./DinosaurVideoV4";
+import DinosaurVideo from "./DinosaurVideoV5";
 import "./styles.css";
 
 function App() {
@@ -16,11 +14,10 @@ function App() {
     ["world", "🌍 Mundo"],
     ["stories", "🎭 Historias"],
     ["science", "🔬 Ciencia"],
-    ["objects", "📦 Objetos"],
+    ["objects", "📦 Objetos"]
   ];
 
   function playVideo() {
-    enableMotionAudio();
     setVersion(v => v + 1);
     setPreview(true);
   }
@@ -41,32 +38,28 @@ function App() {
         value={topic}
         onChange={e => setTopic(e.target.value)}
         placeholder="Escribe el tema de tu video..."
-        style={{
-          width: "100%",
-          minHeight: 100
-        }}
+        style={{width:"100%", minHeight:100}}
       />
 
       <h3>Estilo de animación</h3>
 
       <div style={{
-        display: "grid",
-        gridTemplateColumns: "1fr 1fr",
-        gap: 10
+        display:"grid",
+        gridTemplateColumns:"1fr 1fr",
+        gap:10
       }}>
-        {templates.map(([id, name]) => (
+        {templates.map(([id,name]) => (
           <button
             key={id}
             onClick={() => setTemplate(id)}
             style={{
-              padding: 15,
-              borderRadius: 12,
-              border: "1px solid #7656db",
-              background:
-                template === id
-                  ? "#7656db"
-                  : "#202033",
-              color: "white"
+              padding:15,
+              borderRadius:12,
+              border:"1px solid #7656db",
+              background:template===id
+                ? "#7656db"
+                : "#202033",
+              color:"white"
             }}
           >
             {name}
@@ -77,22 +70,22 @@ function App() {
       <button
         onClick={playVideo}
         style={{
-          width: "100%",
-          marginTop: 20,
-          padding: 16,
-          border: "none",
-          borderRadius: 12,
-          background: "#7656db",
-          color: "white",
-          fontWeight: "bold"
+          width:"100%",
+          marginTop:20,
+          padding:16,
+          border:"none",
+          borderRadius:12,
+          background:"#7656db",
+          color:"white",
+          fontWeight:"bold"
         }}
       >
-        ▶ Reproducir V4 con audio
+        ▶ Reproducir V5 Vector Motion
       </button>
 
       {preview && (
-        <section style={{ marginTop: 25 }}>
-          <h3>Vista previa · V4</h3>
+        <section style={{marginTop:25}}>
+          <h3>Vista previa · V5</h3>
 
           <Player
             key={version}
@@ -104,24 +97,19 @@ function App() {
             controls
             autoPlay
             style={{
-              width: "100%",
-              maxWidth: 360,
-              aspectRatio: "9 / 16",
-              margin: "auto",
-              borderRadius: 12,
-              overflow: "hidden"
+              width:"100%",
+              maxWidth:360,
+              aspectRatio:"9 / 16",
+              margin:"auto",
+              borderRadius:12,
+              overflow:"hidden"
             }}
           />
 
-          <p>
-            V4 Cartoon · 30 segundos · 1080 × 1920
-          </p>
+          <p>V5 Vector Motion · 30 segundos</p>
 
-          <p style={{
-            color: "#aaa",
-            fontSize: 13
-          }}>
-            Narración, música y efectos experimentales.
+          <p style={{color:"#aaa",fontSize:13}}>
+            1080 × 1920 · 30 FPS · Prueba visual
           </p>
         </section>
       )}
@@ -129,6 +117,4 @@ function App() {
   );
 }
 
-createRoot(
-  document.getElementById("root")
-).render(<App />);
+createRoot(document.getElementById("root")).render(<App />);
