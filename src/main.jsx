@@ -1,8 +1,8 @@
-
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
 import TimelineEngine from "./TimelineEngine";
+import MotionDemoV7 from "./MotionDemoV7";
 import "./styles.css";
 
 function App() {
@@ -10,7 +10,7 @@ function App() {
   const [template, setTemplate] = useState("science");
   const [duration, setDuration] = useState(60);
   const [customDuration, setCustomDuration] = useState(150);
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState(null);
   const [version, setVersion] = useState(0);
 
   const templates = [
@@ -30,8 +30,6 @@ function App() {
     objects: "¿CÓMO FUNCIONA?"
   };
 
-  const cleanTopic = topic.trim() || "Un tema por descubrir";
-
   const sceneTitles = [
     ["EL COMIENZO", "Todo empieza con una pregunta."],
     ["EL CONTEXTO", "Hay algo que necesitamos entender."],
@@ -47,18 +45,16 @@ function App() {
   const scenes = sceneTitles.map(([label, subtitle], index) => ({
     id: index,
     duration: (baseFrames + (index < extraFrames ? 1 : 0)) / 30,
-    label: index === 0
-      ? templateNames[template]
-      : label,
+    label: index === 0 ? templateNames[template] : label,
     title: index === 0
-      ? cleanTopic.toUpperCase()
+      ? (topic.trim() || "Un tema por descubrir").toUpperCase()
       : label,
     subtitle
   }));
 
-  function playVideo() {
+  function playVideo(mode) {
     setVersion(v => v + 1);
-    setPreview(true);
+    setPreview(mode);
   }
 
   const buttonStyle = selected => ({
@@ -70,6 +66,8 @@ function App() {
     fontWeight: "bold"
   });
 
+  const isDemo = preview === "v7";
+
   return (
     <main style={{
       maxWidth: 600,
@@ -79,6 +77,72 @@ function App() {
     }}>
       <h1>MOTION LAB</h1>
       <p>Historias que cobran vida.</p>
+
+      <section style={{
+        padding: 18,
+        borderRadius: 16,
+        background: "#202033",
+        border: "1px solid #7656db",
+        marginBottom: 25
+      }}>
+        <h2>Scene World V7</h2>
+
+        <p style={{ color: "#c9c5e0" }}>
+          Prueba experimental de animación vectorial,
+          escenarios, personajes y cámara.
+        </p>
+
+        <button
+          onClick={() => playVideo("v7")}
+          style={{
+            width: "100%",
+            padding: 16,
+            border: "none",
+            borderRadius: 12,
+            background: "#7656db",
+            color: "white",
+            fontWeight: "bold"
+          }}
+        >
+          ▶ Reproducir demo V7 · 10 segundos
+        </button>
+      </section>
+
+      {preview && (
+        <section style={{ marginBottom: 30 }}>
+          <h3>
+            {isDemo
+              ? "Vista previa · Scene World V7"
+              : "Vista previa · Timeline Engine"}
+          </h3>
+
+          <Player
+            key={version}
+            component={isDemo ? MotionDemoV7 : TimelineEngine}
+            inputProps={isDemo ? {} : { scenes }}
+            durationInFrames={isDemo ? 300 : actualDuration * 30}
+            compositionWidth={1080}
+            compositionHeight={1920}
+            fps={30}
+            controls
+            autoPlay
+            style={{
+              width: "100%",
+              maxWidth: 360,
+              aspectRatio: "9 / 16",
+              margin: "auto",
+              borderRadius: 12,
+              overflow: "hidden"
+            }}
+          />
+
+          <p style={{ color: "#aaa", fontSize: 13 }}>
+            {isDemo
+              ? "Demostración visual de 10 segundos. Sin audio."
+              : "Motor experimental de escenas preprogramadas."}
+          </p>
+        </section>
+      )}
 
       <h3>¿Qué video quieres crear?</h3>
 
@@ -126,7 +190,9 @@ function App() {
             onClick={() => setDuration(seconds)}
             style={buttonStyle(duration === seconds)}
           >
-            {seconds < 60 ? `${seconds} s` : `${seconds / 60} min`}
+            {seconds < 60
+              ? `${seconds} s`
+              : `${seconds / 60} min`}
           </button>
         ))}
       </div>
@@ -170,7 +236,7 @@ function App() {
       </p>
 
       <button
-        onClick={playVideo}
+        onClick={() => playVideo("timeline")}
         style={{
           width: "100%",
           marginTop: 15,
@@ -182,43 +248,13 @@ function App() {
           fontWeight: "bold"
         }}
       >
-        ▶ Generar vista previa
+        ▶ Generar vista previa anterior
       </button>
 
-      {preview && (
-        <section style={{ marginTop: 25 }}>
-          <h3>Vista previa · Timeline Engine</h3>
-
-          <Player
-            key={version}
-            component={TimelineEngine}
-            inputProps={{ scenes }}
-            durationInFrames={actualDuration * 30}
-            compositionWidth={1080}
-            compositionHeight={1920}
-            fps={30}
-            controls
-            autoPlay
-            style={{
-              width: "100%",
-              maxWidth: 360,
-              aspectRatio: "9 / 16",
-              margin: "auto",
-              borderRadius: 12,
-              overflow: "hidden"
-            }}
-          />
-
-          <p>
-            Línea de tiempo: {scenes.length} escenas · {actualDuration} segundos.
-          </p>
-
-          <p style={{ color: "#aaa", fontSize: 13 }}>
-            Motor de escenas en fase de prueba. Los textos son de demostración;
-            todavía falta generar escenas inteligentes a partir del tema.
-          </p>
-        </section>
-      )}
+      <p style={{ color: "#aaa", fontSize: 13 }}>
+        La generación automática por tema todavía
+        está en desarrollo.
+      </p>
     </main>
   );
 }
