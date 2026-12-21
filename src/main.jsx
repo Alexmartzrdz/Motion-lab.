@@ -6,11 +6,11 @@ import MotionDemoV7 from "./MotionDemoV7";
 import "./styles.css";
 
 const TTS_URL = "https://motion-lab-tts.alexmartzrdz.workers.dev/";
-const VOICE_ID = "htFfPSZGJwjBv1CL0aMD";
 
 function App() {
   const [topic, setTopic] = useState("");
   const [narration, setNarration] = useState("");
+  const [accessToken, setAccessToken] = useState("");
   const [template, setTemplate] = useState("science");
   const [duration, setDuration] = useState(60);
   const [customDuration, setCustomDuration] = useState(150);
@@ -64,13 +64,27 @@ function App() {
   }));
 
   function playVideo(mode) {
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+
     setVersion(v => v + 1);
     setPreview(mode);
   }
 
   async function generateAudio() {
+    if (!accessToken.trim()) {
+      setTtsError("Introduce tu contraseña de acceso.");
+      return;
+    }
+
     if (!narration.trim()) {
       setTtsError("Escribe primero la narración.");
+      return;
+    }
+
+    if (narration.trim().length > 10000) {
+      setTtsError("La narración supera los 10,000 caracteres.");
       return;
     }
 
@@ -81,17 +95,25 @@ function App() {
       const response = await fetch(TTS_URL, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken.trim()}`
         },
         body: JSON.stringify({
-          text: narration.trim(),
-          voice_id: VOICE_ID
+          text: narration.trim()
         })
       });
 
+      if (response.status === 401) {
+        throw new Error(
+          "Acceso no autorizado. Revisa tu contraseña o la API Key de ElevenLabs."
+        );
+      }
+
       if (!response.ok) {
         const message = await response.text();
-        throw new Error(message || "No se pudo generar el audio.");
+        throw new Error(
+          message || "No se pudo generar el audio."
+        );
       }
 
       const blob = await response.blob();
@@ -102,17 +124,11 @@ function App() {
 
       const newUrl = URL.createObjectURL(blob);
 
-      setAudioUrl(previous => {
-        if (previous) URL.revokeObjectURL(previous);
-        return newUrl;
-      });
-
+      setAudioUrl(newUrl);
       setTtsStatus("success");
 
-      if (!preview) {
-        setPreview("timeline");
-        setVersion(v => v + 1);
-      }
+      setPreview("timeline");
+      setVersion(v => v + 1);
 
     } catch (error) {
       setTtsStatus("error");
@@ -121,30 +137,49 @@ function App() {
   }
 
   useEffect(() => {
+    return () => {
+      if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+      }
+    };
+  }, [audioUrl]);
+
+  useEffect(() => {
     const player = playerRef.current;
     const audio = audioRef.current;
 
-    if (!player || !audio) return;
+    if (!player || !audio || !audioUrl || preview !== "timeline") {
+      return;
+    }
 
     const syncAudio = (frame) => {
-      if (!audioUrl) return;
-
       const targetTime = frame / 30;
 
-      if (
-        Number.isFinite(audio.duration) &&
-        Math.abs(audio.currentTime - targetTime) > 0.3
-      ) {
-        audio.currentTime = Math.min(
-          targetTime,
-          Math.max(0, audio.duration - 0.05)
-        );
+      if (!Number.isFinite(audio.duration)) return;
+
+      if (targetTime >= audio.duration) {
+        audio.pause();
+        return;
+      }
+
+      if (Math.abs(audio.currentTime - targetTime) > 0.3) {
+        audio.currentTime = targetTime;
+      }
+
+      if (player.isPlaying() && audio.paused) {
+        audio.play().catch(() => {});
       }
     };
 
     const handlePlay = () => {
-      if (!audioUrl) return;
       syncAudio(player.getCurrentFrame());
+
+      if (
+        Number.isFinite(audio.duration) &&
+        player.getCurrentFrame() / 30 >= audio.duration
+      ) {
+        return;
+      }
 
       audio.play().catch(() => {
         setTtsError(
@@ -165,20 +200,27 @@ function App() {
       audio.pause();
     };
 
+    const handleSeek = () => {
+      syncAudio(player.getCurrentFrame());
+    };
+
     player.addEventListener("play", handlePlay);
     player.addEventListener("pause", handlePause);
     player.addEventListener("frameupdate", handleFrame);
     player.addEventListener("ended", handleEnded);
+    player.addEventListener("seeked", handleSeek);
 
-    if (player.isPlaying() && audioUrl) {
+    if (player.isPlaying()) {
       handlePlay();
     }
 
     return () => {
+      audio.pause();
       player.removeEventListener("play", handlePlay);
       player.removeEventListener("pause", handlePause);
       player.removeEventListener("frameupdate", handleFrame);
       player.removeEventListener("ended", handleEnded);
+      player.removeEventListener("seeked", handleSeek);
     };
   }, [preview, version, audioUrl]);
 
@@ -251,7 +293,7 @@ function App() {
             compositionHeight={1920}
             fps={30}
             controls
-            autoPlay
+            autoPlay={isDemo || !audioUrl}
             style={{
               width: "100%",
               maxWidth: 360,
@@ -268,7 +310,7 @@ function App() {
               : "Vista previa del motor de escenas."}
           </p>
 
-          {audioUrl && (
+          {audioUrl && !isDemo && (
             <audio
               ref={audioRef}
               src={audioUrl}
@@ -396,10 +438,29 @@ function App() {
           Genera narraciones naturales con ElevenLabs.
         </p>
 
+        <label>🔒 Contraseña de acceso</label>
+
+        <input
+          type="password"
+          value={accessToken}
+          onChange={e => setAccessToken(e.target.value)}
+          placeholder="Contraseña privada de MOTION LAB"
+          autoComplete="off"
+          style={{
+            width: "100%",
+            padding: 12,
+            marginTop: 8,
+            marginBottom: 16,
+            borderRadius: 12,
+            boxSizing: "border-box"
+          }}
+        />
+
         <textarea
           value={narration}
           onChange={e => setNarration(e.target.value)}
           placeholder="Escribe aquí la narración de tu video..."
+          maxLength={10000}
           style={{
             width: "100%",
             minHeight: 150,
@@ -435,7 +496,7 @@ function App() {
         )}
 
         {ttsError && (
-          <p style={{ color: "#ff7777" }}>
+          <p style={{ color: "#ff7777", overflowWrap: "anywhere" }}>
             {ttsError}
           </p>
         )}
@@ -445,11 +506,27 @@ function App() {
             <p style={{ color: "#65e6a1" }}>
               Tu narración está lista.
             </p>
+
             <audio
               src={audioUrl}
               controls
+              onPlay={() => {
+                playerRef.current?.pause();
+              }}
               style={{ width: "100%" }}
             />
+
+            <a
+              href={audioUrl}
+              download="motion-lab-narracion.mp3"
+              style={{
+                display: "block",
+                marginTop: 12,
+                color: "#b6a4ff"
+              }}
+            >
+              ↓ Descargar narración MP3
+            </a>
           </div>
         )}
       </section>
