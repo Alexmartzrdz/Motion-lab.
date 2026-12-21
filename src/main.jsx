@@ -475,7 +475,54 @@ function App() {
         }}
       >
         ▶ Generar vista previa anterior
+            </button>
+
+      <button
+        onClick={generatePlan}
+        disabled={aiStatus === "loading"}
+        style={{
+          width: "100%",
+          marginTop: 15,
+          padding: 16,
+          border: "none",
+          borderRadius: 12,
+          background: aiStatus === "loading" ? "#555" : "#16a085",
+          color: "white",
+          fontWeight: "bold"
+        }}
+      >
+        {aiStatus === "loading"
+          ? "⏳ CREANDO PLAN CON IA..."
+          : "✨ GENERAR GUION Y ESCENAS CON IA"}
       </button>
+
+      {aiError && (
+        <p style={{ color: "#ff7777" }}>{aiError}</p>
+      )}
+
+      {aiPlan && (
+        <section style={{
+          marginTop: 18,
+          padding: 18,
+          borderRadius: 16,
+          background: "#202033",
+          border: "1px solid #16a085"
+        }}>
+          <h3>{aiPlan.title}</h3>
+          <p>{aiPlan.style}</p>
+          <p>{aiPlan.scenes.length} escenas generadas</p>
+
+          {aiPlan.scenes.map((scene, index) => (
+            <div key={index} style={{ marginTop: 15 }}>
+              <strong>
+                Escena {index + 1}: {scene.onScreenText}
+              </strong>
+              <p>{scene.visual}</p>
+              <small>{scene.duration} segundos</small>
+            </div>
+          ))}
+        </section>
+      )}
 
       <section style={{
         marginTop: 30,
