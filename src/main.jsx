@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
 import TimelineEngine from "./TimelineEngineV9";
-import MotionDemoV7 from "./MotionDemoV7";
+import MotionDemoV7 from "./CinematicDemoV10";
 import "./styles.css";
 
 const TTS_URL = "https://motion-lab-tts.alexmartzrdz.workers.dev/";
