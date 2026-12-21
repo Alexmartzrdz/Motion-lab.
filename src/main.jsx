@@ -6,11 +6,14 @@ import MotionDemoV7 from "./CinematicDemoV10";
 import "./styles.css";
 
 const TTS_URL = "https://motion-lab-tts.alexmartzrdz.workers.dev/";
-
+const AI_URL = "https://motion-lab-ai.alexmartzrdz.workers.dev/";
 function App() {
   const [topic, setTopic] = useState("");
   const [narration, setNarration] = useState("");
   const [accessToken, setAccessToken] = useState("");
+  const [aiStatus, setAiStatus] = useState("idle");
+  const [aiError, setAiError] = useState("");
+  const [aiPlan, setAiPlan] = useState(null);
   const [template, setTemplate] = useState("science");
   const [duration, setDuration] = useState(60);
   const [customDuration, setCustomDuration] = useState(150);
@@ -71,7 +74,56 @@ function App() {
     setVersion(v => v + 1);
     setPreview(mode);
   }
+  async function generatePlan() {
+  if (!topic.trim()) {
+    setAiError("Escribe primero el tema del video.");
+    return;
+  }
 
+  if (!accessToken.trim()) {
+    setAiError("Introduce tu contraseña de acceso.");
+    return;
+  }
+
+  setAiStatus("loading");
+  setAiError("");
+  setAiPlan(null);
+
+  try {
+    const response = await fetch(AI_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${accessToken.trim()}`
+      },
+      body: JSON.stringify({
+        topic: topic.trim(),
+        template,
+        duration: actualDuration
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.details || result.error || "No se pudo generar el plan."
+      );
+    }
+
+    if (!result.plan || !Array.isArray(result.plan.scenes)) {
+      throw new Error("Gemini devolvió un plan incompleto.");
+    }
+
+    setAiPlan(result.plan);
+    setNarration(result.plan.narration || "");
+    setAiStatus("success");
+
+  } catch (error) {
+    setAiStatus("error");
+    setAiError(error.message);
+  }
+  }
   async function generateAudio() {
     if (!accessToken.trim()) {
       setTtsError("Introduce tu contraseña de acceso.");
