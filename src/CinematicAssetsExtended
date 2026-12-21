@@ -1,0 +1,529 @@
+import React, { useId } from "react";
+import { random } from "./CinematicAssets";
+
+export function Person({
+  x = 0,
+  y = 0,
+  scale = 1,
+  frame = 0,
+  speed = 1,
+  direction = 1,
+  emotion = "normal",
+  shirt = "#D9A04B"
+}) {
+  const cycle = frame * .15 * speed;
+  const walk = Math.sin(cycle) * 30;
+  const bounce = Math.abs(Math.sin(cycle)) * 5;
+  const scared = emotion === "scared";
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale * direction} ${scale})`}>
+      <ellipse
+        cy="0"
+        rx="45"
+        ry="10"
+        fill="#000"
+        opacity=".25"
+      />
+
+      <g transform={`translate(0 ${-bounce})`}>
+        {[0, 1].map(i => (
+          <g
+            key={i}
+            transform={`translate(${i ? 14 : -14} -75)
+              rotate(${i ? walk : -walk})`}
+          >
+            <path
+              d="M0 0 L0 35 L8 65"
+              stroke="#34475C"
+              strokeWidth="18"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <ellipse
+              cx="15"
+              cy="65"
+              rx="17"
+              ry="9"
+              fill="#252A30"
+            />
+          </g>
+        ))}
+
+        <rect
+          x="-30"
+          y="-145"
+          width="60"
+          height="80"
+          rx="22"
+          fill={shirt}
+        />
+
+        <path
+          d="M-22 -140 L-22 -75"
+          stroke="#000"
+          strokeWidth="8"
+          opacity=".12"
+        />
+
+        {[-1, 1].map(side => (
+          <g
+            key={side}
+            transform={`translate(${side * 27} -135)
+              rotate(${scared ? side * 145 : side * walk})`}
+          >
+            <path
+              d="M0 0 L0 42"
+              stroke={shirt}
+              strokeWidth="17"
+              strokeLinecap="round"
+            />
+            <circle
+              cy="48"
+              r="10"
+              fill="#D9A17B"
+            />
+          </g>
+        ))}
+
+        <rect
+          x="-10"
+          y="-160"
+          width="20"
+          height="25"
+          fill="#C88E69"
+        />
+
+        <ellipse
+          cy="-183"
+          rx="29"
+          ry="35"
+          fill="#D9A17B"
+        />
+
+        <path
+          d="M-29 -180 Q-40 -225 0 -220
+             Q35 -222 29 -182
+             L15 -200 -20 -194Z"
+          fill="#342A29"
+        />
+
+        {[-10, 10].map(ex => (
+          <ellipse
+            key={ex}
+            cx={ex}
+            cy="-184"
+            rx="3.5"
+            ry={scared ? 6 : 3.5}
+            fill="#302825"
+          />
+        ))}
+
+        {scared ? (
+          <ellipse
+            cy="-169"
+            rx="7"
+            ry="9"
+            fill="#683F36"
+          />
+        ) : (
+          <path
+            d="M-7 -169 Q0 -165 7 -169"
+            stroke="#683F36"
+            strokeWidth="2"
+            fill="none"
+          />
+        )}
+      </g>
+    </g>
+  );
+}
+
+export function Dinosaur({
+  x = 540,
+  y = 1300,
+  scale = 1,
+  frame = 0,
+  speed = 1,
+  direction = 1,
+  color = "#71845A"
+}) {
+  const id = useId().replace(/:/g, "");
+  const cycle = frame * .12 * speed;
+  const step = Math.sin(cycle) * 24;
+  const bounce = Math.abs(Math.sin(cycle)) * 7;
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale * direction} ${scale})`}>
+      <defs>
+        <linearGradient
+          id={`${id}-skin`}
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="1"
+        >
+          <stop stopColor={color} />
+          <stop offset="1" stopColor="#354A39" />
+        </linearGradient>
+      </defs>
+
+      <ellipse
+        rx="200"
+        ry="24"
+        fill="#000"
+        opacity=".25"
+      />
+
+      <g transform={`translate(0 ${-bounce})`}>
+        <g transform={`translate(-45 -125) rotate(${step})`}>
+          <path
+            d="M0 0 L-25 65 L5 115 L35 115"
+            stroke="#40583E"
+            strokeWidth="35"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </g>
+
+        <g transform={`translate(-100 -155) rotate(${Math.sin(cycle * .5) * 9})`}>
+          <path
+            d="M0 -45
+               Q-130 -25 -280 -100
+               Q-180 5 -10 25Z"
+            fill={`url(#${id}-skin)`}
+          />
+        </g>
+
+        <ellipse
+          cy="-165"
+          rx="145"
+          ry="82"
+          fill={`url(#${id}-skin)`}
+        />
+
+        <ellipse
+          cx="25"
+          cy="-133"
+          rx="100"
+          ry="38"
+          fill="#B6B78A"
+          opacity=".4"
+        />
+
+        <g transform={`translate(85 -175) rotate(${Math.sin(cycle * .5) * 5})`}>
+          <path
+            d="M-40 30 Q10 -100 80 -125
+               L120 -75 Q55 -40 30 50Z"
+            fill={`url(#${id}-skin)`}
+          />
+
+          <g transform="translate(100 -115)">
+            <path
+              d="M-55 -30 Q0 -70 85 -30
+                 L100 5 Q50 25 -40 15Z"
+              fill={color}
+            />
+
+            <path
+              d="M-35 12 L95 5
+                 Q65 45 -20 32Z"
+              fill="#354A39"
+            />
+
+            {Array.from({ length: 7 }, (_, i) => (
+              <path
+                key={i}
+                d={`M${i * 13 - 10} 9 l5 10 l5 -10Z`}
+                fill="#E4DDC0"
+              />
+            ))}
+
+            <circle
+              cx="22"
+              cy="-20"
+              r="9"
+              fill="#DDBB59"
+            />
+
+            <ellipse
+              cx="24"
+              cy="-20"
+              rx="3"
+              ry="7"
+              fill="#161D18"
+            />
+
+            <circle
+              cx="78"
+              cy="-10"
+              r="4"
+              fill="#29392B"
+            />
+          </g>
+        </g>
+
+        <path
+          d="M85 -145 L125 -110 L150 -125"
+          stroke={color}
+          strokeWidth="17"
+          strokeLinecap="round"
+          fill="none"
+        />
+
+        <g transform={`translate(20 -125) rotate(${-step})`}>
+          <ellipse
+            cy="15"
+            rx="40"
+            ry="55"
+            fill={color}
+          />
+
+          <path
+            d="M0 35 L-15 75 L12 115 L48 115"
+            stroke={color}
+            strokeWidth="32"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+
+          {[30, 45, 60].map(n => (
+            <path
+              key={n}
+              d={`M${n} 110 l13 8 l-13 5Z`}
+              fill="#D2C9A5"
+            />
+          ))}
+        </g>
+
+        {Array.from({ length: 35 }, (_, i) => (
+          <ellipse
+            key={i}
+            cx={-100 + random(i) * 190}
+            cy={-215 + random(i + 50) * 65}
+            rx={3 + random(i + 100) * 8}
+            ry="4"
+            fill="#304735"
+            opacity=".22"
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+export function Tree({
+  x = 0,
+  y = 0,
+  scale = 1,
+  frame = 0,
+  wind = 1
+}) {
+  const sway = Math.sin(frame * .06) * wind * 12;
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <ellipse
+        rx="75"
+        ry="15"
+        fill="#000"
+        opacity=".2"
+      />
+
+      <g transform={`rotate(${sway})`}>
+        <path
+          d="M-15 0 Q-25 -130 -5 -250
+             L20 -250 Q8 -120 15 0Z"
+          fill="#76543B"
+        />
+
+        <path
+          d="M0 -110 L-65 -195
+             M8 -160 L75 -230"
+          stroke="#76543B"
+          strokeWidth="16"
+          strokeLinecap="round"
+        />
+
+        {Array.from({ length: 12 }, (_, i) => (
+          <circle
+            key={i}
+            cx={-100 + random(i + 10) * 200}
+            cy={-210 - random(i + 30) * 100}
+            r={40 + random(i + 70) * 35}
+            fill={
+              ["#355B46", "#487555", "#628B5C"][i % 3]
+            }
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+export function Ocean({
+  frame = 0,
+  y = 1150,
+  intensity = 1
+}) {
+  const id = useId().replace(/:/g, "");
+
+  return (
+    <g>
+      <defs>
+        <linearGradient
+          id={`${id}-water`}
+          x2="0"
+          y2="1"
+        >
+          <stop stopColor="#489BAE" />
+          <stop offset="1" stopColor="#092D48" />
+        </linearGradient>
+      </defs>
+
+      {[0, 1, 2, 3].map(layer => {
+        const points = Array.from(
+          { length: 55 },
+          (_, i) => {
+            const x = i * 22;
+            const h =
+              y + layer * 115 +
+              Math.sin(
+                i * .23 + frame * .035 + layer
+              ) * (25 + layer * 12) * intensity;
+
+            return `${x},${h}`;
+          }
+        ).join(" ");
+
+        return (
+          <g key={layer}>
+            <polygon
+              points={`0,1920 ${points} 1188,1920`}
+              fill={`url(#${id}-water)`}
+            />
+
+            <polyline
+              points={points}
+              fill="none"
+              stroke="#BCE9E6"
+              strokeWidth={4 + layer * 2}
+              opacity=".5"
+            />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+export function Smoke({
+  x = 540,
+  y = 1100,
+  frame = 0,
+  scale = 1,
+  color = "#747B80",
+  count = 24
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      {Array.from({ length: count }, (_, i) => {
+        const age =
+          (frame * .006 + i / count) % 1;
+
+        return (
+          <ellipse
+            key={i}
+            cx={
+              Math.sin(age * 5 + i) *
+              (20 + age * 100)
+            }
+            cy={-age * 450}
+            rx={25 + age * 110}
+            ry={20 + age * 80}
+            fill={color}
+            opacity={(1 - age) * .32}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+export function Fire({
+  x = 0,
+  y = 0,
+  frame = 0,
+  scale = 1
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      {[0, 1, 2].map(layer => {
+        const h =
+          200 - layer * 50 +
+          Math.sin(frame * .25 + layer) * 25;
+
+        return (
+          <path
+            key={layer}
+            d={`M${-75 + layer * 20} 0
+              Q-100 -80 -25 -${h * .65}
+              Q20 -${h * .7} 0 -${h}
+              Q100 -${h * .6} 65 -50
+              Q90 0 0 15Z`}
+            fill={
+              ["#B94327", "#EF8C32", "#FFD477"][layer]
+            }
+          />
+        );
+      })}
+
+      {Array.from({ length: 20 }, (_, i) => {
+        const p =
+          (frame * .012 + i / 20) % 1;
+
+        return (
+          <circle
+            key={i}
+            cx={Math.sin(p * 5 + i) * 100}
+            cy={-p * 350}
+            r={2 + random(i) * 5}
+            fill="#FFCA65"
+            opacity={1 - p}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+export function Dust({
+  x = 540,
+  y = 1400,
+  frame = 0,
+  scale = 1,
+  intensity = 1
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      {Array.from({ length: 35 }, (_, i) => {
+        const p =
+          (frame * .008 + i / 35) % 1;
+
+        return (
+          <ellipse
+            key={i}
+            cx={(random(i) - .5) * p * 700}
+            cy={-p * 130 * intensity}
+            rx={15 + p * 65}
+            ry={8 + p * 30}
+            fill="#C5AE8C"
+            opacity={(1 - p) * .25}
+          />
+        );
+      })}
+    </g>
+  );
+}
