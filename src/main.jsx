@@ -1,17 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
 import TimelineEngine from "./TimelineEngine";
 import MotionDemoV7 from "./MotionDemoV7";
 import "./styles.css";
 
+const TTS_URL = "https://motion-lab-tts.alexmartzrdz.workers.dev/";
+const VOICE_ID = "htFfPSZGJwjBv1CL0aMD";
+
 function App() {
   const [topic, setTopic] = useState("");
+  const [narration, setNarration] = useState("");
   const [template, setTemplate] = useState("science");
   const [duration, setDuration] = useState(60);
   const [customDuration, setCustomDuration] = useState(150);
   const [preview, setPreview] = useState(null);
   const [version, setVersion] = useState(0);
+
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [ttsStatus, setTtsStatus] = useState("idle");
+  const [ttsError, setTtsError] = useState("");
+
+  const playerRef = useRef(null);
+  const audioRef = useRef(null);
 
   const templates = [
     ["world", "🌍 Mundo"],
@@ -56,6 +67,120 @@ function App() {
     setVersion(v => v + 1);
     setPreview(mode);
   }
+
+  async function generateAudio() {
+    if (!narration.trim()) {
+      setTtsError("Escribe primero la narración.");
+      return;
+    }
+
+    setTtsStatus("loading");
+    setTtsError("");
+
+    try {
+      const response = await fetch(TTS_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text: narration.trim(),
+          voice_id: VOICE_ID
+        })
+      });
+
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message || "No se pudo generar el audio.");
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.size) {
+        throw new Error("ElevenLabs devolvió un audio vacío.");
+      }
+
+      const newUrl = URL.createObjectURL(blob);
+
+      setAudioUrl(previous => {
+        if (previous) URL.revokeObjectURL(previous);
+        return newUrl;
+      });
+
+      setTtsStatus("success");
+
+      if (!preview) {
+        setPreview("timeline");
+        setVersion(v => v + 1);
+      }
+
+    } catch (error) {
+      setTtsStatus("error");
+      setTtsError(error.message);
+    }
+  }
+
+  useEffect(() => {
+    const player = playerRef.current;
+    const audio = audioRef.current;
+
+    if (!player || !audio) return;
+
+    const syncAudio = (frame) => {
+      if (!audioUrl) return;
+
+      const targetTime = frame / 30;
+
+      if (
+        Number.isFinite(audio.duration) &&
+        Math.abs(audio.currentTime - targetTime) > 0.3
+      ) {
+        audio.currentTime = Math.min(
+          targetTime,
+          Math.max(0, audio.duration - 0.05)
+        );
+      }
+    };
+
+    const handlePlay = () => {
+      if (!audioUrl) return;
+      syncAudio(player.getCurrentFrame());
+
+      audio.play().catch(() => {
+        setTtsError(
+          "Pulsa reproducir otra vez para iniciar el audio."
+        );
+      });
+    };
+
+    const handlePause = () => {
+      audio.pause();
+    };
+
+    const handleFrame = (event) => {
+      syncAudio(event.detail.frame);
+    };
+
+    const handleEnded = () => {
+      audio.pause();
+    };
+
+    player.addEventListener("play", handlePlay);
+    player.addEventListener("pause", handlePause);
+    player.addEventListener("frameupdate", handleFrame);
+    player.addEventListener("ended", handleEnded);
+
+    if (player.isPlaying() && audioUrl) {
+      handlePlay();
+    }
+
+    return () => {
+      player.removeEventListener("play", handlePlay);
+      player.removeEventListener("pause", handlePause);
+      player.removeEventListener("frameupdate", handleFrame);
+      player.removeEventListener("ended", handleEnded);
+    };
+  }, [preview, version, audioUrl]);
 
   const buttonStyle = selected => ({
     padding: 14,
@@ -118,6 +243,7 @@ function App() {
 
           <Player
             key={version}
+            ref={playerRef}
             component={isDemo ? MotionDemoV7 : TimelineEngine}
             inputProps={isDemo ? {} : { scenes }}
             durationInFrames={isDemo ? 300 : actualDuration * 30}
@@ -138,9 +264,17 @@ function App() {
 
           <p style={{ color: "#aaa", fontSize: 13 }}>
             {isDemo
-              ? "Demostración visual de 10 segundos. Sin audio."
-              : "Motor experimental de escenas preprogramadas."}
+              ? "Demostración visual de 10 segundos."
+              : "Vista previa del motor de escenas."}
           </p>
+
+          {audioUrl && (
+            <audio
+              ref={audioRef}
+              src={audioUrl}
+              preload="auto"
+            />
+          )}
         </section>
       )}
 
@@ -190,9 +324,7 @@ function App() {
             onClick={() => setDuration(seconds)}
             style={buttonStyle(duration === seconds)}
           >
-            {seconds < 60
-              ? `${seconds} s`
-              : `${seconds / 60} min`}
+            {seconds < 60 ? `${seconds} s` : `${seconds / 60} min`}
           </button>
         ))}
       </div>
@@ -251,9 +383,79 @@ function App() {
         ▶ Generar vista previa anterior
       </button>
 
+      <section style={{
+        marginTop: 30,
+        padding: 18,
+        borderRadius: 16,
+        background: "#202033",
+        border: "1px solid #7656db"
+      }}>
+        <h2>🎙️ GENERADOR DE VOZ IA</h2>
+
+        <p style={{ color: "#c9c5e0" }}>
+          Genera narraciones naturales con ElevenLabs.
+        </p>
+
+        <textarea
+          value={narration}
+          onChange={e => setNarration(e.target.value)}
+          placeholder="Escribe aquí la narración de tu video..."
+          style={{
+            width: "100%",
+            minHeight: 150,
+            padding: 12,
+            borderRadius: 12,
+            boxSizing: "border-box"
+          }}
+        />
+
+        <button
+          onClick={generateAudio}
+          disabled={ttsStatus === "loading"}
+          style={{
+            width: "100%",
+            padding: 16,
+            marginTop: 12,
+            border: "none",
+            borderRadius: 12,
+            background: ttsStatus === "loading" ? "#555" : "#7656db",
+            color: "white",
+            fontWeight: "bold"
+          }}
+        >
+          {ttsStatus === "loading"
+            ? "⏳ GENERANDO VOZ..."
+            : "🎙️ GENERAR NARRACIÓN"}
+        </button>
+
+        {ttsStatus === "success" && (
+          <p style={{ color: "#65e6a1" }}>
+            ✓ Audio generado correctamente.
+          </p>
+        )}
+
+        {ttsError && (
+          <p style={{ color: "#ff7777" }}>
+            {ttsError}
+          </p>
+        )}
+
+        {audioUrl && (
+          <div style={{ marginTop: 15 }}>
+            <p style={{ color: "#65e6a1" }}>
+              Tu narración está lista.
+            </p>
+            <audio
+              src={audioUrl}
+              controls
+              style={{ width: "100%" }}
+            />
+          </div>
+        )}
+      </section>
+
       <p style={{ color: "#aaa", fontSize: 13 }}>
-        La generación automática por tema todavía
-        está en desarrollo.
+        MOTION LAB · Motor experimental de creación audiovisual.
       </p>
     </main>
   );
