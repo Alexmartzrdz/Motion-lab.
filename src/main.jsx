@@ -1,3 +1,4 @@
+
 import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
@@ -98,9 +99,7 @@ function App() {
     }
 
     if (actualDuration > 180) {
-      setAiError(
-        "El motor de IA admite actualmente hasta 180 segundos."
-      );
+      setAiError("El motor de IA admite actualmente hasta 180 segundos.");
       return;
     }
 
@@ -138,14 +137,8 @@ function App() {
 
       const plan = result.plan;
 
-      if (
-        !plan ||
-        !Array.isArray(plan.scenes) ||
-        !plan.scenes.length
-      ) {
-        throw new Error(
-          "Gemini devolvió un plan incompleto."
-        );
+      if (!plan || !Array.isArray(plan.scenes) || !plan.scenes.length) {
+        throw new Error("Gemini devolvió un plan incompleto.");
       }
 
       const validGraphics = plan.scenes.every(
@@ -155,9 +148,7 @@ function App() {
       );
 
       if (!validGraphics) {
-        throw new Error(
-          "Las escenas no contienen gráficos válidos."
-        );
+        throw new Error("Las escenas no contienen gráficos válidos.");
       }
 
       setAiPlan({
@@ -194,9 +185,7 @@ function App() {
     }
 
     if (narration.trim().length > 10000) {
-      setTtsError(
-        "La narración supera los 10,000 caracteres."
-      );
+      setTtsError("La narración supera los 10,000 caracteres.");
       return;
     }
 
@@ -218,25 +207,18 @@ function App() {
       });
 
       if (response.status === 401) {
-        throw new Error(
-          "Acceso no autorizado. Revisa tu contraseña."
-        );
+        throw new Error("Acceso no autorizado. Revisa tu contraseña.");
       }
 
       if (!response.ok) {
         const message = await response.text();
-
-        throw new Error(
-          message || "No se pudo generar el audio."
-        );
+        throw new Error(message || "No se pudo generar el audio.");
       }
 
       const blob = await response.blob();
 
       if (!blob.size) {
-        throw new Error(
-          "ElevenLabs devolvió un audio vacío."
-        );
+        throw new Error("ElevenLabs devolvió un audio vacío.");
       }
 
       if (requestId !== audioRequestRef.current) {
@@ -288,18 +270,14 @@ function App() {
     const syncAudio = frame => {
       const targetTime = frame / 30;
 
-      if (!Number.isFinite(audio.duration)) {
-        return;
-      }
+      if (!Number.isFinite(audio.duration)) return;
 
       if (targetTime >= audio.duration) {
         audio.pause();
         return;
       }
 
-      if (
-        Math.abs(audio.currentTime - targetTime) > 0.3
-      ) {
+      if (Math.abs(audio.currentTime - targetTime) > 0.3) {
         audio.currentTime = targetTime;
       }
 
@@ -325,21 +303,10 @@ function App() {
       });
     };
 
-    const handlePause = () => {
-      audio.pause();
-    };
-
-    const handleFrame = event => {
-      syncAudio(event.detail.frame);
-    };
-
-    const handleEnded = () => {
-      audio.pause();
-    };
-
-    const handleSeek = () => {
-      syncAudio(player.getCurrentFrame());
-    };
+    const handlePause = () => audio.pause();
+    const handleFrame = event => syncAudio(event.detail.frame);
+    const handleEnded = () => audio.pause();
+    const handleSeek = () => syncAudio(player.getCurrentFrame());
 
     player.addEventListener("play", handlePlay);
     player.addEventListener("pause", handlePause);
@@ -347,13 +314,10 @@ function App() {
     player.addEventListener("ended", handleEnded);
     player.addEventListener("seeked", handleSeek);
 
-    if (player.isPlaying()) {
-      handlePlay();
-    }
+    if (player.isPlaying()) handlePlay();
 
     return () => {
       audio.pause();
-
       player.removeEventListener("play", handlePlay);
       player.removeEventListener("pause", handlePause);
       player.removeEventListener("frameupdate", handleFrame);
@@ -382,16 +346,20 @@ function App() {
     fontWeight: "bold"
   });
 
+  const isHybrid = preview === "hybrid";
   const isDemo = preview === "v7";
   const isAI = preview === "ai";
+  const isShowcase = isHybrid || isDemo;
 
-  const videoComponent = isDemo
-    ? MotionDemoV7
-    : isAI
-      ? UniversalGraphicsV1
-      : TimelineEngine;
+  const videoComponent = isHybrid
+    ? HybridDemoV1
+    : isDemo
+      ? MotionDemoV7
+      : isAI
+        ? UniversalGraphicsV1
+        : TimelineEngine;
 
-  const videoProps = isDemo
+  const videoProps = isShowcase
     ? {}
     : isAI
       ? {
@@ -400,13 +368,13 @@ function App() {
         }
       : { scenes };
 
-  const videoDuration = isDemo
-    ? 300
-    : isAI
-      ? Math.round(
-          (aiPlan?.requestedDuration || 60) * 30
-        )
-      : Math.round(actualDuration * 30);
+  const videoDuration = isHybrid
+    ? 900
+    : isDemo
+      ? 300
+      : isAI
+        ? Math.round((aiPlan?.requestedDuration || 60) * 30)
+        : Math.round(actualDuration * 30);
 
   return (
     <main style={{
@@ -418,6 +386,28 @@ function App() {
 
       <h1>MOTION LAB</h1>
       <p>Historias que cobran vida.</p>
+
+      <section style={{
+        padding: 18,
+        borderRadius: 16,
+        background: "#202033",
+        border: "1px solid #7656db",
+        marginBottom: 20
+      }}>
+        <h2>Hybrid Demo V1 · Motor 3D</h2>
+
+        <p style={{ color: "#c9c5e0" }}>
+          Prueba del nuevo motor visual con escena 3D,
+          profundidad, iluminación y animación.
+        </p>
+
+        <button
+          onClick={() => playVideo("hybrid")}
+          style={actionStyle("#16a085")}
+        >
+          🐣 PROBAR MOTOR 3D · 30 SEGUNDOS
+        </button>
+      </section>
 
       <section style={{
         padding: 18,
@@ -437,18 +427,20 @@ function App() {
           onClick={() => playVideo("v7")}
           style={actionStyle("#7656db")}
         >
-          ▶ Reproducir demo · 10 segundos
+          ▶ REPRODUCIR DEMO · 10 SEGUNDOS
         </button>
       </section>
 
       {preview && (
         <section style={{ marginBottom: 30 }}>
           <h3>
-            {isDemo
-              ? "Vista previa · Cinematic V10"
-              : isAI
-                ? "Vista previa · Video generado con IA"
-                : "Vista previa · Timeline Engine"}
+            {isHybrid
+              ? "Vista previa · Hybrid Demo V1"
+              : isDemo
+                ? "Vista previa · Cinematic V10"
+                : isAI
+                  ? "Vista previa · Video generado con IA"
+                  : "Vista previa · Timeline Engine"}
           </h3>
 
           <Player
@@ -461,7 +453,7 @@ function App() {
             compositionHeight={1920}
             fps={30}
             controls
-            autoPlay={isDemo || !audioUrl}
+            autoPlay={isShowcase || !audioUrl}
             style={{
               width: "100%",
               maxWidth: 360,
@@ -473,14 +465,16 @@ function App() {
           />
 
           <p style={{ color: "#aaa", fontSize: 13 }}>
-            {isDemo
-              ? "Demostración cinematográfica."
-              : isAI
-                ? "Ilustraciones y movimientos generados por IA."
-                : "Vista previa del motor anterior."}
+            {isHybrid
+              ? "Prueba independiente del nuevo motor visual 3D."
+              : isDemo
+                ? "Demostración cinematográfica."
+                : isAI
+                  ? "Ilustraciones y movimientos del motor IA."
+                  : "Vista previa del motor anterior."}
           </p>
 
-          {audioUrl && !isDemo && (
+          {audioUrl && !isShowcase && (
             <audio
               ref={audioRef}
               src={audioUrl}
@@ -536,9 +530,7 @@ function App() {
             onClick={() => setDuration(seconds)}
             style={buttonStyle(duration === seconds)}
           >
-            {seconds < 60
-              ? `${seconds} s`
-              : `${seconds / 60} min`}
+            {seconds < 60 ? `${seconds} s` : `${seconds / 60} min`}
           </button>
         ))}
       </div>
@@ -565,13 +557,7 @@ function App() {
             value={customDuration}
             onChange={e =>
               setCustomDuration(
-                Math.max(
-                  30,
-                  Math.min(
-                    600,
-                    Number(e.target.value)
-                  )
-                )
+                Math.max(30, Math.min(600, Number(e.target.value)))
               )
             }
             style={{
@@ -607,13 +593,8 @@ function App() {
 
       <button
         onClick={generatePlan}
-        disabled={
-          aiStatus === "loading" ||
-          ttsStatus === "loading"
-        }
-        style={actionStyle(
-          aiStatus === "loading" ? "#555" : "#16a085"
-        )}
+        disabled={aiStatus === "loading" || ttsStatus === "loading"}
+        style={actionStyle(aiStatus === "loading" ? "#555" : "#16a085")}
       >
         {aiStatus === "loading"
           ? "⏳ CREANDO ANIMACIONES CON IA..."
@@ -627,16 +608,12 @@ function App() {
           fontSize: 14
         }}>
           Generando guion, ilustraciones, movimientos
-          y composición de escenas.
-          Este proceso puede tardar.
+          y composición de escenas. Este proceso puede tardar.
         </p>
       )}
 
       {aiError && (
-        <p style={{
-          color: "#ff7777",
-          overflowWrap: "anywhere"
-        }}>
+        <p style={{ color: "#ff7777", overflowWrap: "anywhere" }}>
           {aiError}
         </p>
       )}
@@ -650,12 +627,10 @@ function App() {
           border: "1px solid #16a085"
         }}>
           <h3>{aiPlan.title}</h3>
-
           <p>{aiPlan.style}</p>
 
           <p style={{ color: "#65e6a1" }}>
-            ✓ {aiPlan.scenes.length} escenas con
-            ilustraciones generadas por IA.
+            ✓ {aiPlan.scenes.length} escenas con ilustraciones generadas por IA.
           </p>
 
           <button
@@ -682,8 +657,7 @@ function App() {
               <p>{scene.visual}</p>
 
               <small style={{ color: "#65e6a1" }}>
-                {scene.graphics?.elements?.length || 0}
-                {" "}elementos gráficos
+                {scene.graphics?.elements?.length || 0} elementos gráficos
               </small>
             </div>
           ))}
@@ -722,15 +696,8 @@ function App() {
 
         <button
           onClick={generateAudio}
-          disabled={
-            ttsStatus === "loading" ||
-            aiStatus === "loading"
-          }
-          style={actionStyle(
-            ttsStatus === "loading"
-              ? "#555"
-              : "#7656db"
-          )}
+          disabled={ttsStatus === "loading" || aiStatus === "loading"}
+          style={actionStyle(ttsStatus === "loading" ? "#555" : "#7656db")}
         >
           {ttsStatus === "loading"
             ? "⏳ GENERANDO VOZ..."
@@ -744,10 +711,7 @@ function App() {
         )}
 
         {ttsError && (
-          <p style={{
-            color: "#ff7777",
-            overflowWrap: "anywhere"
-          }}>
+          <p style={{ color: "#ff7777", overflowWrap: "anywhere" }}>
             {ttsError}
           </p>
         )}
@@ -761,9 +725,7 @@ function App() {
             <audio
               src={audioUrl}
               controls
-              onPlay={() => {
-                playerRef.current?.pause();
-              }}
+              onPlay={() => playerRef.current?.pause()}
               style={{ width: "100%" }}
             />
 
@@ -786,7 +748,7 @@ function App() {
         onClick={() => playVideo("timeline")}
         style={actionStyle("#35354a")}
       >
-        ▶ Reproducir motor anterior
+        ▶ REPRODUCIR MOTOR ANTERIOR
       </button>
 
       <p style={{
@@ -794,7 +756,7 @@ function App() {
         fontSize: 13,
         marginTop: 25
       }}>
-        MOTION LAB · Universal Graphics V1
+        MOTION LAB · Hybrid Demo V1 + Universal Graphics V1
       </p>
     </main>
   );
