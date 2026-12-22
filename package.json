@@ -1,4 +1,3 @@
-
 {
   "name": "motion-lab",
   "version": "1.0.0",
@@ -13,7 +12,8 @@
     "react": "latest",
     "react-dom": "latest",
     "remotion": "latest",
-    "@remotion/player": "latest"
+    "@remotion/player": "latest",
+    "three": "latest"
   },
   "devDependencies": {
     "vite": "latest",
