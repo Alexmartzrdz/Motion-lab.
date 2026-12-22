@@ -4,6 +4,7 @@ import { Player } from "@remotion/player";
 import TimelineEngine from "./TimelineEngineV9";
 import MotionDemoV7 from "./CinematicDemoV10";
 import UniversalGraphicsV1 from "./UniversalGraphicsV1";
+import HybridDemoV1 from "./HybridDemoV1";
 import "./styles.css";
 
 const TTS_URL = "https://motion-lab-tts.alexmartzrdz.workers.dev/";
