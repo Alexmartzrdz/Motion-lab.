@@ -13,7 +13,8 @@
     "react-dom": "latest",
     "remotion": "latest",
     "@remotion/player": "latest",
-    "three": "latest"
+    "three": "latest",
+    "@dimforge/rapier3d-compat": "latest"
   },
   "devDependencies": {
     "vite": "latest",
